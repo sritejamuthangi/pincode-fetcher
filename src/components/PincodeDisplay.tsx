@@ -16,6 +16,13 @@ const spin = keyframes`
   }
 `;
 
+const fadeIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+`;
+
 const Section = styled.section`
   margin-top: 24px;
 `;
@@ -72,10 +79,16 @@ const Card = styled.li`
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   transition: border-color 0.15s, box-shadow 0.15s;
+  animation: ${fadeIn} 0.25s ease-out;
 
-  &:hover {
+  &:hover,
+  &:focus-within {
     border-color: var(--color-primary);
     box-shadow: 0 6px 16px rgba(79, 70, 229, 0.15);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 `;
 

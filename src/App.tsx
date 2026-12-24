@@ -1,6 +1,5 @@
 import React from 'react';
 import styled from 'styled-components';
-import { FiMapPin } from 'react-icons/fi';
 import PincodeInput from './components/PincodeInput';
 import PincodeDisplay from './components/PincodeDisplay';
 import usePincode from './hooks/usePincode';
@@ -19,13 +18,14 @@ const Header = styled.header`
   text-align: center;
 `;
 
-const Logo = styled.div`
-  display: inline-flex;
-  padding: 12px;
-  font-size: 1.75rem;
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  border-radius: 16px;
+// Same file as the browser-tab icon, so the logo looks the same everywhere.
+const Logo = styled.img`
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
 `;
 
 const Title = styled.h1`
@@ -59,9 +59,7 @@ const App: React.FC = () => {
   return (
     <Page>
       <Header>
-        <Logo>
-          <FiMapPin aria-hidden />
-        </Logo>
+        <Logo src={`${process.env.PUBLIC_URL}/favicon.svg`} alt="" />
         <Title>Pincode Fetcher</Title>
         <Subtitle>
           Search any Indian PIN code, US ZIP code or address, then open it in Google Maps.

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import styled from 'styled-components';
 import { FiSearch } from 'react-icons/fi';
 
@@ -31,6 +31,7 @@ const Input = styled.input`
   padding: 12px 14px;
   font: inherit;
   color: inherit;
+  background: transparent;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   outline: none;
@@ -54,14 +55,15 @@ const SearchButton = styled.button`
   padding: 12px 20px;
   font: inherit;
   font-weight: 600;
-  color: #fff;
+  color: var(--color-on-primary);
   background: var(--color-primary);
   border: none;
   border-radius: 8px;
   cursor: pointer;
+  transition: background 0.15s;
 
   &:hover {
-    background: var(--color-primary-dark);
+    background: var(--color-primary-hover);
   }
 
   &:focus-visible {
@@ -103,11 +105,16 @@ const ExampleButton = styled.button`
 const PincodeInput: React.FC<PincodeInputProps> = ({ onSearch }) => {
   const [value, setValue] = useState('');
   const [showError, setShowError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const search = (text: string) => {
     const query = text.trim();
     setShowError(!query);
-    if (query) onSearch(query);
+    if (!query) return;
+
+    onSearch(query);
+    // On phones, close the on-screen keyboard so the results are visible.
+    if (window.matchMedia?.('(pointer: coarse)').matches) inputRef.current?.blur();
   };
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -124,6 +131,7 @@ const PincodeInput: React.FC<PincodeInputProps> = ({ onSearch }) => {
     <Form role="search" onSubmit={handleSubmit}>
       <Row>
         <Input
+          ref={inputRef}
           type="search"
           value={value}
           onChange={(event) => {

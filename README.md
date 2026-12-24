@@ -9,6 +9,7 @@ Search any **Indian PIN code**, **US ZIP code** or **address** and open it in Go
 - **Indian PIN codes**: see every post office for a 6-digit PIN code, with its type (head, sub or branch office), delivery status, district and state.
 - **ZIP codes and addresses worldwide**: US ZIP codes, other countries' postal codes, street addresses and landmarks.
 - **Open in Google Maps**: click any result to see it on the map.
+- **Light and dark mode**: follows your device setting automatically.
 - Works on phones and desktops. Press Enter to search, or tap one of the examples.
 
 ## How it works
