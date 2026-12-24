@@ -1,40 +1,41 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Place, searchPlaces } from '../api';
 
-interface PincodeData {
-  PostOffice: Array<{
-    Name: string;
-    District: string;
-    State: string;
-  }>;
-  Status: string;
-}
-
-const usePincode = (pincode: string) => {
-  const [data, setData] = useState<PincodeData | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+const usePincode = () => {
+  const [results, setResults] = useState<Place[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const currentRequest = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    if (pincode.length === 6) {
-      setLoading(true);
-      axios.get(`https://api.postalpincode.in/pincode/${pincode}`)
-        .then(response => {
-          const result = response.data[0];
-          if (result.Status === "Success") {
-            setData(result);
-            setError(null);
-          } else {
-            setError("Invalid Pincode");
-            setData(null);
-          }
-        })
-        .catch(() => setError("Error fetching data"))
-        .finally(() => setLoading(false));
+  // Cancel an unfinished request if the component goes away.
+  useEffect(() => () => currentRequest.current?.abort(), []);
+
+  const search = useCallback(async (text: string) => {
+    // A new search cancels the previous one, so old results never overwrite new ones.
+    currentRequest.current?.abort();
+    const request = new AbortController();
+    currentRequest.current = request;
+
+    setQuery(text);
+    setResults([]);
+    setError(null);
+    setLoading(true);
+
+    const places = await searchPlaces(text, request.signal).catch(() => null);
+    if (request.signal.aborted) return;
+
+    setLoading(false);
+    if (places === null) {
+      setError("Couldn't load results. Please check your internet connection and try again.");
+    } else if (places.length === 0) {
+      setError(`No results found for "${text}". Check the spelling or add a city or country.`);
+    } else {
+      setResults(places);
     }
-  }, [pincode]);
+  }, []);
 
-  return { data, loading, error };
+  return { results, query, loading, error, search };
 };
 
 export default usePincode;
